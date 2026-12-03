@@ -63,7 +63,7 @@ Click **Add theme season**:
 3. Upload images for the libraries this theme should change. Leave the others empty.
 4. Click **Save theme season**.
 
-Use ▲ ▼ in the list to set priorities. New holidays are placed above the seasons, so Christmas wins over
+Drag the themes in the list (by the ⠿ handle) to set priorities, or focus the handle and use the arrow keys. New holidays are placed above the seasons, so Christmas wins over
 Winter by default. The checkbox turns a theme off without deleting it.
 
 Images look best at 16:9 (for example 1920×1080). JPEG, PNG, WebP and GIF up to 25 MB are accepted.

@@ -481,14 +481,13 @@ define(['loading'], function (loading) {
                 }
                 sub += ' · Images for ' + withImage + ' of ' + libraryCount + ' librar' + (libraryCount === 1 ? 'y' : 'ies');
 
-                return '<div class="sla-theme' + (theme.Enabled ? '' : ' sla-off') + '" data-id="' + esc(theme.Id) + '">' +
+                return '<div class="sla-theme' + (theme.Enabled ? '' : ' sla-off') + (list.length > 1 ? ' sla-sortable' : '') + '" data-id="' + esc(theme.Id) + '">' +
+                    (list.length > 1 ? '<button type="button" class="sla-handle" title="Drag to change priority (or use the arrow keys)" aria-label="Move ' + esc(theme.Name) + '">⠿</button>' : '') +
                     '<span class="sla-prio">' + (i + 1) + '</span>' +
                     '<span class="sla-dot" style="background:' + colorOf(theme.Id) + '"></span>' +
                     '<div class="sla-themeMain"><div class="sla-themeName">' + esc(theme.Name) + badges + '</div>' +
                     '<div class="sla-themeSub">' + sub + '</div></div>' +
                     '<div class="sla-themeActions">' +
-                    '<button type="button" class="sla-btn sla-small" data-action="up" title="Higher priority"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
-                    '<button type="button" class="sla-btn sla-small" data-action="down" title="Lower priority"' + (i === list.length - 1 ? ' disabled' : '') + '>▼</button>' +
                     '<label class="sla-check" title="Enabled"><input type="checkbox" data-action="toggle"' + (theme.Enabled ? ' checked' : '') + ' /></label>' +
                     '<button type="button" class="sla-btn sla-small" data-action="edit">Edit</button>' +
                     '</div></div>';
@@ -899,15 +898,172 @@ define(['loading'], function (loading) {
             var action = button.getAttribute('data-action');
             if (action === 'edit') {
                 openEditor(list[index]);
-            } else if (action === 'up' && index > 0) {
-                list.splice(index - 1, 0, list.splice(index, 1)[0]);
-                save();
-            } else if (action === 'down' && index < list.length - 1) {
-                list.splice(index + 1, 0, list.splice(index, 1)[0]);
-                save();
             } else if (action === 'toggle') {
                 list[index].Enabled = button.checked;
                 save();
+            }
+        });
+
+        // Drag and drop to change priority. Pointer events cover mouse, touch and pen. The handle starts a drag for
+        // every pointer; with a mouse the rest of the row works too (touch needs the row free for scrolling).
+        var themeList = $('slaThemeList');
+        var drag = null;
+
+        function themeRows() {
+            return Array.prototype.slice.call(themeList.querySelectorAll('.sla-theme'));
+        }
+
+        function rowOrder() {
+            return themeRows().map(function (row) {
+                return row.getAttribute('data-id');
+            });
+        }
+
+        function renumberRows() {
+            themeRows().forEach(function (row, i) {
+                var prio = row.querySelector('.sla-prio');
+                if (prio) {
+                    prio.textContent = i + 1;
+                }
+            });
+        }
+
+        // The first solid background colour behind the list (Emby's themes differ, light or dark).
+        function pageBackground() {
+            for (var el = themeList.parentNode; el && el.nodeType === 1; el = el.parentNode) {
+                var color = window.getComputedStyle(el).backgroundColor;
+                var alpha = /rgba\([^)]*,\s*([\d.]+)\)/.exec(color);
+                if (color && color !== 'transparent' && (!alpha || parseFloat(alpha[1]) >= 0.95)) {
+                    return color;
+                }
+            }
+            return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? '#fff' : '#1c1c1c';
+        }
+
+        // Puts config.Themes in the given order of ids and saves when it changed.
+        function saveOrder(ids) {
+            var list = themes();
+            var before = list.map(function (t) {
+                return t.Id;
+            }).join('|');
+            if (ids.join('|') === before) {
+                return null;
+            }
+            config.Themes = ids.map(themeById).filter(function (t) {
+                return !!t;
+            });
+            return save();
+        }
+
+        themeList.addEventListener('pointerdown', function (e) {
+            if (drag || e.button !== 0) {
+                return;
+            }
+            var row = e.target.closest('.sla-sortable');
+            if (!row) {
+                return;
+            }
+            var onHandle = !!e.target.closest('.sla-handle');
+            if (!onHandle && (e.pointerType !== 'mouse' || e.target.closest('button, input, label, a, select'))) {
+                return;
+            }
+            e.preventDefault();
+            drag = { row: row, pointerId: e.pointerId, startY: e.clientY, grabY: e.clientY - row.getBoundingClientRect().top, started: false };
+            try {
+                themeList.setPointerCapture(e.pointerId);
+            } catch (ignore) {
+                // Older browsers: the drag still works while the pointer stays over the list.
+            }
+        });
+
+        themeList.addEventListener('pointermove', function (e) {
+            if (!drag || e.pointerId !== drag.pointerId) {
+                return;
+            }
+            var row = drag.row;
+            if (!drag.started) {
+                if (Math.abs(e.clientY - drag.startY) < 4) {
+                    return;
+                }
+                drag.started = true;
+                // The panel colour is see-through; lay it over the page's own background so rows under it don't show.
+                row.style.background = 'linear-gradient(var(--sla-panel), var(--sla-panel)), ' + pageBackground();
+                row.classList.add('sla-dragging');
+                themeList.classList.add('sla-sorting');
+            }
+            e.preventDefault();
+
+            // Move the row in the list once the pointer passes the middle of a neighbour.
+            row.style.transform = '';
+            var others = themeRows().filter(function (r) {
+                return r !== row;
+            });
+            var before = null;
+            for (var i = 0; i < others.length; i++) {
+                var rect = others[i].getBoundingClientRect();
+                if (e.clientY < rect.top + rect.height / 2) {
+                    before = others[i];
+                    break;
+                }
+            }
+            if (before !== row.nextElementSibling || (!before && row !== themeList.lastElementChild)) {
+                themeList.insertBefore(row, before);
+                renumberRows();
+            }
+
+            // Let the row follow the pointer from where it sits in the list now.
+            var top = row.getBoundingClientRect().top;
+            row.style.transform = 'translateY(' + (e.clientY - drag.grabY - top) + 'px)';
+        });
+
+        function endDrag(e) {
+            if (!drag || e.pointerId !== drag.pointerId) {
+                return;
+            }
+            var current = drag;
+            drag = null;
+            current.row.style.transform = '';
+            current.row.style.background = '';
+            current.row.classList.remove('sla-dragging');
+            themeList.classList.remove('sla-sorting');
+            if (current.started && e.type === 'pointerup') {
+                saveOrder(rowOrder());
+            } else if (current.started) {
+                renderThemeList();
+            }
+        }
+
+        themeList.addEventListener('pointerup', endDrag);
+        themeList.addEventListener('pointercancel', endDrag);
+
+        // Keyboard: arrow up/down on the handle moves the theme one step.
+        themeList.addEventListener('keydown', function (e) {
+            var handle = e.target.closest('.sla-handle');
+            var key = e.key || '';
+            if (!handle || (key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'Up' && key !== 'Down')) {
+                return;
+            }
+            e.preventDefault();
+            var row = handle.closest('.sla-theme');
+            var id = row.getAttribute('data-id');
+            var ids = rowOrder();
+            var index = ids.indexOf(id);
+            var target = key.indexOf('Up') >= 0 ? index - 1 : index + 1;
+            if (target < 0 || target >= ids.length) {
+                return;
+            }
+            ids.splice(target, 0, ids.splice(index, 1)[0]);
+            themeList.insertBefore(row, target < index ? themeRows()[target] : themeRows()[target].nextElementSibling);
+            renumberRows();
+            handle.focus();
+            var saving = saveOrder(ids);
+            if (saving) {
+                saving.then(function () {
+                    var moved = themeList.querySelector('.sla-theme[data-id="' + id + '"] .sla-handle');
+                    if (moved) {
+                        moved.focus();
+                    }
+                });
             }
         });
 

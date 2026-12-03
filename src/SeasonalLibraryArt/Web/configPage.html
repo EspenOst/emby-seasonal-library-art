@@ -52,6 +52,12 @@
                 .sla .sla-themeSub { font-size: .85em; opacity: var(--sla-muted); margin-top: .15em; }
                 .sla .sla-themeActions { display: flex; gap: .35em; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
                 .sla .sla-prio { width: 1.7em; text-align: center; opacity: .6; font-size: .9em; }
+                .sla .sla-theme.sla-sortable { cursor: grab; }
+                .sla .sla-themeActions { cursor: default; }
+                .sla .sla-handle { font: inherit; font-size: 1.25em; line-height: 1; color: inherit; background: none; border: 0; border-radius: 4px; padding: .15em .2em; margin: -.2em -.4em -.2em -.3em; opacity: .5; cursor: grab; touch-action: none; }
+                .sla .sla-handle:hover, .sla .sla-handle:focus-visible { opacity: 1; background: var(--sla-panel); }
+                .sla .sla-sorting, .sla .sla-sorting * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+                .sla .sla-theme.sla-dragging { position: relative; z-index: 2; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); outline: 1px solid var(--sla-accent); }
                 .sla .sla-emptyList { padding: 1em; background: var(--sla-panel); border-radius: 8px; opacity: .8; }
 
                 /* Timeline */
