@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>Emby.SeasonalLibraryArt</AssemblyName>
+    <RootNamespace>SeasonalLibraryArt</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Emby Server 4.9 SDK. Provided by the server at runtime, never shipped with the plugin. -->
+    <PackageReference Include="MediaBrowser.Server.Core" Version="4.9.1.90" ExcludeAssets="runtime" />
+    <PackageReference Include="System.Memory" Version="4.6.0" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Dashboard page and plugin artwork, embedded as SeasonalLibraryArt.Web.<file> / SeasonalLibraryArt.Resources.<file>. -->
+    <EmbeddedResource Include="Web\*.html;Web\*.js" LogicalName="SeasonalLibraryArt.Web.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\*.jpg;Resources\*.png" LogicalName="SeasonalLibraryArt.Resources.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SeasonalLibraryArt.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,199 @@
+<div id="seasonalLibraryArtPage" data-role="page" class="page type-interior pluginConfigurationPage" data-controller="__plugin/seasonallibraryartjs">
+    <div data-role="content">
+        <div class="content-primary sla">
+
+            <style>
+                .sla { --sla-accent: #52b54b; --sla-panel: rgba(128, 128, 128, .12); --sla-line: rgba(128, 128, 128, .28); --sla-muted: .7; padding-bottom: 4em; }
+                .sla h2 { margin: 1.6em 0 .3em; font-weight: 500; }
+                .sla .sla-intro, .sla .sla-help { opacity: var(--sla-muted); margin: .2em 0 1em; line-height: 1.45; }
+                .sla .sla-hidden { display: none !important; }
+                .sla .sla-row { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; }
+                .sla .sla-spacer { flex: 1; }
+
+                .sla button.sla-btn, .sla label.sla-btn { font: inherit; color: inherit; background: var(--sla-panel); border: 1px solid var(--sla-line); border-radius: 6px; padding: .45em .9em; cursor: pointer; }
+                .sla button.sla-btn:hover { background: rgba(128, 128, 128, .22); }
+                .sla button.sla-btn.sla-primary { background: var(--sla-accent); border-color: var(--sla-accent); color: #fff; }
+                .sla button.sla-btn.sla-danger { color: #e05252; }
+                .sla button.sla-btn.sla-small { padding: .25em .6em; font-size: .9em; }
+                .sla button.sla-btn:disabled { opacity: .4; cursor: default; }
+                .sla input.sla-input, .sla select.sla-input { font: inherit; color: inherit; background: var(--sla-panel); border: 1px solid var(--sla-line); border-radius: 6px; padding: .45em .6em; }
+                .sla select.sla-input option { color: #000; }
+                .sla input.sla-input[type=number] { width: 5em; }
+                .sla input.sla-name { width: 100%; max-width: 32em; box-sizing: border-box; font-size: 1.15em; }
+
+                .sla .sla-status { min-height: 1.4em; margin: .4em 0; opacity: .85; }
+                .sla .sla-status.sla-error { color: #e05252; opacity: 1; }
+
+                .sla .sla-badge { display: inline-block; font-size: .75em; padding: .1em .55em; border-radius: 1em; background: var(--sla-panel); border: 1px solid var(--sla-line); vertical-align: middle; margin-left: .4em; white-space: nowrap; }
+                .sla .sla-badge.sla-on { background: var(--sla-accent); border-color: var(--sla-accent); color: #fff; }
+                .sla .sla-badge.sla-warn { border-color: #d9a020; color: #d9a020; }
+
+                /* Library cards */
+                .sla .sla-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1em; }
+                .sla .sla-card { background: var(--sla-panel); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+                .sla .sla-thumb { position: relative; aspect-ratio: 16 / 9; background: rgba(0, 0, 0, .25); display: flex; align-items: center; justify-content: center; text-align: center; font-size: .85em; }
+                .sla .sla-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+                .sla .sla-thumb.sla-dim img { opacity: .45; }
+                .sla .sla-thumb .sla-thumbLabel { position: absolute; left: .5em; bottom: .5em; background: rgba(0, 0, 0, .65); color: #fff; padding: .1em .5em; border-radius: 4px; font-size: .8em; }
+                .sla .sla-thumb .sla-empty { opacity: .6; padding: 0 1em; }
+                .sla .sla-thumb.sla-hasImage .sla-empty { display: none; }
+                .sla .sla-cardBody { padding: .6em .7em .7em; display: flex; flex-direction: column; gap: .45em; }
+                .sla .sla-cardTitle { font-weight: 500; }
+                .sla .sla-cardSub { font-size: .85em; opacity: var(--sla-muted); }
+                .sla .sla-cardActions { display: flex; flex-wrap: wrap; gap: .4em; }
+
+                /* Theme list */
+                .sla .sla-themes { display: flex; flex-direction: column; gap: .5em; }
+                .sla .sla-theme { display: flex; align-items: center; gap: .8em; background: var(--sla-panel); border-radius: 8px; padding: .65em .8em; }
+                .sla .sla-theme.sla-off { opacity: .55; }
+                .sla .sla-dot { width: .9em; height: .9em; border-radius: 50%; flex: none; }
+                .sla .sla-themeMain { flex: 1; min-width: 0; }
+                .sla .sla-themeName { font-weight: 500; }
+                .sla .sla-themeSub { font-size: .85em; opacity: var(--sla-muted); margin-top: .15em; }
+                .sla .sla-themeActions { display: flex; gap: .35em; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+                .sla .sla-prio { width: 1.7em; text-align: center; opacity: .6; font-size: .9em; }
+                .sla .sla-emptyList { padding: 1em; background: var(--sla-panel); border-radius: 8px; opacity: .8; }
+
+                /* Timeline */
+                .sla .sla-timeline { margin-top: 1.2em; }
+                .sla .sla-bar { display: flex; height: 22px; border-radius: 5px; overflow: hidden; background: var(--sla-panel); }
+                .sla .sla-bar > div { height: 100%; min-width: 1px; }
+                .sla .sla-months { position: relative; height: 1.4em; font-size: .75em; opacity: .7; }
+                .sla .sla-months span { position: absolute; top: .2em; transform: translateX(-1px); border-left: 1px solid var(--sla-line); padding-left: 3px; white-space: nowrap; }
+                .sla .sla-legend { display: flex; flex-wrap: wrap; gap: .3em 1em; font-size: .85em; margin-top: .3em; }
+                .sla .sla-legend span { display: inline-flex; align-items: center; gap: .35em; }
+
+                /* Editor */
+                .sla .sla-editor { background: var(--sla-panel); border-radius: 10px; padding: 1em 1.2em 1.4em; margin-top: 1em; }
+                .sla .sla-editor h2 { margin-top: .2em; }
+                .sla .sla-field { margin: 1em 0; }
+                .sla .sla-field > label, .sla .sla-fieldLabel { display: block; font-weight: 500; margin-bottom: .35em; }
+                .sla .sla-suggestions { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .5em; }
+                .sla .sla-suggestion { text-align: left; font: inherit; color: inherit; background: rgba(128, 128, 128, .1); border: 1px solid var(--sla-line); border-radius: 8px; padding: .55em .7em; cursor: pointer; }
+                .sla .sla-suggestion:hover { border-color: var(--sla-accent); }
+                .sla .sla-suggestion.sla-selected { border-color: var(--sla-accent); box-shadow: 0 0 0 1px var(--sla-accent) inset; }
+                .sla .sla-suggestion .sla-sName { font-weight: 500; }
+                .sla .sla-suggestion .sla-sDates, .sla .sla-suggestion .sla-sMeta { font-size: .82em; opacity: var(--sla-muted); margin-top: .15em; }
+                .sla .sla-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1em; }
+                .sla .sla-rule { border: 1px solid var(--sla-line); border-radius: 8px; padding: .7em .8em; }
+                .sla .sla-rule .sla-row { margin-top: .45em; }
+                .sla .sla-periodInfo { margin-top: .8em; line-height: 1.6; }
+                .sla .sla-periodInfo .sla-problem { color: #e05252; }
+                .sla .sla-overlap { font-size: .9em; opacity: .85; }
+                .sla .sla-editorButtons { margin-top: 1.4em; }
+                .sla .sla-check { display: inline-flex; align-items: center; gap: .4em; cursor: pointer; }
+            </style>
+
+            <h1>Seasonal Library Art</h1>
+            <p class="sla-intro">
+                Give your libraries new images for the seasons and holidays. Upload a <b>main image</b> for each library,
+                then add <b>theme seasons</b> (Christmas, Summer, Halloween, …) with their own images.
+                The images are swapped automatically every night.
+            </p>
+
+            <div class="sla-status" id="slaStatus"></div>
+
+            <!-- Right now -->
+            <section id="slaNowSection">
+                <h2>Right now</h2>
+                <div class="sla-row">
+                    <div id="slaNowText" class="sla-spacer"></div>
+                </div>
+                <p class="sla-help" id="slaNowHelp"></p>
+                <div class="sla-grid" id="slaNowGrid"></div>
+                <div class="sla-row" style="margin-top: 1em;">
+                    <button type="button" class="sla-btn sla-primary" id="slaApplyNow" title="Put today's images on the libraries now instead of waiting for the nightly task">Apply now</button>
+                    <span class="sla-spacer"></span>
+                    <label for="slaPreviewDate">Preview another day</label>
+                    <input type="date" class="sla-input" id="slaPreviewDate" />
+                    <button type="button" class="sla-btn sla-small sla-hidden" id="slaPreviewReset">Back to today</button>
+                </div>
+            </section>
+
+            <!-- Theme seasons -->
+            <section id="slaThemesSection">
+                <h2>Theme seasons</h2>
+                <p class="sla-help">
+                    When periods overlap, the theme highest in the list wins. A theme only changes the libraries you gave it an image for;
+                    other libraries fall through to the next active theme, or their main image.
+                </p>
+                <div class="sla-themes" id="slaThemeList"></div>
+                <div class="sla-row" style="margin-top: .8em;">
+                    <button type="button" class="sla-btn sla-primary" id="slaAddTheme">+ Add theme season</button>
+                </div>
+                <div class="sla-timeline" id="slaTimeline"></div>
+            </section>
+
+            <!-- Editor -->
+            <section id="slaEditor" class="sla-editor sla-hidden">
+                <h2 id="slaEditorTitle">New theme season</h2>
+
+                <div class="sla-field">
+                    <label for="slaName">Name</label>
+                    <input type="text" class="sla-input sla-name" id="slaName" placeholder="e.g. Christmas, Summer, Halloween, Movie marathon…" autocomplete="off" />
+                </div>
+
+                <div class="sla-field">
+                    <span class="sla-fieldLabel" id="slaSuggestionsTitle">Suggested periods</span>
+                    <p class="sla-help" id="slaSuggestionsHelp"></p>
+                    <div class="sla-suggestions" id="slaSuggestions"></div>
+                    <div class="sla-row" style="margin-top: .5em;">
+                        <button type="button" class="sla-btn sla-small" id="slaShowAllSuggestions">Show all suggestions</button>
+                    </div>
+                </div>
+
+                <div class="sla-field">
+                    <span class="sla-fieldLabel">Period</span>
+                    <p class="sla-help">The period repeats every year. Both days are included. If the end comes before the start, the period runs into the next year.</p>
+                    <div class="sla-rules">
+                        <div class="sla-rule"><b>Starts</b><div id="slaStartRule"></div></div>
+                        <div class="sla-rule"><b>Ends</b><div id="slaEndRule"></div></div>
+                    </div>
+                    <div class="sla-periodInfo" id="slaPeriodInfo"></div>
+                </div>
+
+                <div class="sla-field">
+                    <span class="sla-fieldLabel">Images</span>
+                    <p class="sla-help">Pick an image for each library this theme should change. Libraries without an image here keep their usual image. Images are stored as soon as you pick them; 16:9 images (e.g. 1920×1080) look best.</p>
+                    <div class="sla-grid" id="slaEditorImages"></div>
+                </div>
+
+                <label class="sla-check"><input type="checkbox" id="slaEnabled" /> Enabled</label>
+
+                <div class="sla-row sla-editorButtons">
+                    <button type="button" class="sla-btn sla-primary" id="slaEditorSave">Save theme season</button>
+                    <button type="button" class="sla-btn" id="slaEditorCancel">Cancel</button>
+                    <span class="sla-spacer"></span>
+                    <button type="button" class="sla-btn sla-danger" id="slaEditorDelete">Delete theme season</button>
+                </div>
+            </section>
+
+            <!-- Main images -->
+            <section id="slaDefaultsSection">
+                <h2>Main images</h2>
+                <p class="sla-help">
+                    Shown when no theme season is active. Without a main image the library goes back to the image it had in Emby
+                    before the plugin changed it. Libraries with no images here or in any theme are never touched.
+                </p>
+                <div class="sla-grid" id="slaDefaultsGrid"></div>
+            </section>
+
+            <!-- Settings -->
+            <section id="slaSettingsSection">
+                <h2>Settings</h2>
+                <div class="sla-row">
+                    <label for="slaHemisphere">Hemisphere</label>
+                    <select class="sla-input" id="slaHemisphere">
+                        <option value="North">Northern (winter in December)</option>
+                        <option value="South">Southern (summer in December)</option>
+                    </select>
+                </div>
+                <p class="sla-help">Used to suggest the dates of the seasons. Existing theme seasons keep their dates.</p>
+                <p class="sla-help">
+                    The images are changed by the scheduled task <i>Apply seasonal library images</i>, which runs just after midnight and when the server starts.
+                    You can change its schedule under Scheduled Tasks.
+                </p>
+            </section>
+        </div>
+    </div>
+</div>

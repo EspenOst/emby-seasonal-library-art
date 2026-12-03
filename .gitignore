@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+.claude/settings.local.json
+
+# Rendered example images (regenerate with test-images/build-christmas.ps1)
+test-images/christmas/
+test-images/christmas-overview.jpg
