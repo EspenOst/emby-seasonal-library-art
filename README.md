@@ -6,7 +6,7 @@ the library images automatically every night.
 
 ![Seasonal Library Art](art/thumb.svg)
 
-- Works with any set of libraries, and with channels from plugins (such as Trailers) that show up next to
+- Works with any set of libraries, with Live TV, and with channels from plugins (such as Trailers) that show up next to
   them. You decide which libraries each theme changes.
 - **Suggested periods** when you add a theme season: start typing a name ("Christmas", "jul", "Ostern",
   "høst", "Ramadan", …) and matching suggestions appear with their dates for this year. Without a name you get

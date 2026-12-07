@@ -9,6 +9,7 @@ using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Channels;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.IO;
@@ -87,6 +88,7 @@ namespace SeasonalLibraryArt.Imaging
         private static readonly SemaphoreSlim Gate = new SemaphoreSlim(1, 1);
 
         private readonly ILibraryManager _libraryManager;
+        private readonly ILiveTvManager _liveTvManager;
         private readonly IProviderManager _providerManager;
         private readonly IFileSystem _fileSystem;
         private readonly IJsonSerializer _json;
@@ -95,6 +97,7 @@ namespace SeasonalLibraryArt.Imaging
 
         public LibraryArtApplier(
             ILibraryManager libraryManager,
+            ILiveTvManager liveTvManager,
             IProviderManager providerManager,
             IFileSystem fileSystem,
             IJsonSerializer json,
@@ -102,6 +105,7 @@ namespace SeasonalLibraryArt.Imaging
             ILogger logger)
         {
             _libraryManager = libraryManager;
+            _liveTvManager = liveTvManager;
             _providerManager = providerManager;
             _fileSystem = fileSystem;
             _json = json;
@@ -158,7 +162,47 @@ namespace SeasonalLibraryArt.Imaging
                 });
             }
 
+            var liveTv = GetLiveTvFolder();
+            if (liveTv != null)
+            {
+                var id = liveTv.InternalId.ToString(CultureInfo.InvariantCulture);
+                if (result.All(l => l.Id != id))
+                {
+                    result.Add(new LibraryRef
+                    {
+                        Id = id,
+                        Name = liveTv.Name,
+                        CollectionType = "livetv",
+                        Item = liveTv,
+                    });
+                }
+            }
+
             return result.OrderBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        }
+
+        /// <summary>
+        /// Live TV sits in "My Media" too, but it is neither a library nor a channel: Emby keeps it as an internal folder.
+        /// Null when Live TV has never been set up.
+        /// </summary>
+        private BaseItem GetLiveTvFolder()
+        {
+            try
+            {
+                var folder = _liveTvManager?.GetInternalLiveTvFolder(false, null, CancellationToken.None);
+                if (folder == null)
+                {
+                    return null;
+                }
+
+                // Same as for channels: change the cached instance the home screen is built from.
+                return _libraryManager.GetItemById(folder.InternalId) ?? folder;
+            }
+            catch (Exception ex)
+            {
+                _logger.ErrorException("Seasonal Library Art: could not look up the Live TV folder", ex);
+                return null;
+            }
         }
 
         /// <summary>

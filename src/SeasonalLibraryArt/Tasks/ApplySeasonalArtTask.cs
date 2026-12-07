@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.IO;
 using MediaBrowser.Model.Logging;
@@ -18,6 +19,7 @@ namespace SeasonalLibraryArt.Tasks
     public class ApplySeasonalArtTask : IScheduledTask
     {
         private readonly ILibraryManager _libraryManager;
+        private readonly ILiveTvManager _liveTvManager;
         private readonly IProviderManager _providerManager;
         private readonly IFileSystem _fileSystem;
         private readonly IJsonSerializer _json;
@@ -26,6 +28,7 @@ namespace SeasonalLibraryArt.Tasks
 
         public ApplySeasonalArtTask(
             ILibraryManager libraryManager,
+            ILiveTvManager liveTvManager,
             IProviderManager providerManager,
             IFileSystem fileSystem,
             IJsonSerializer json,
@@ -33,6 +36,7 @@ namespace SeasonalLibraryArt.Tasks
             ILogManager logManager)
         {
             _libraryManager = libraryManager;
+            _liveTvManager = liveTvManager;
             _providerManager = providerManager;
             _fileSystem = fileSystem;
             _json = json;
@@ -50,7 +54,7 @@ namespace SeasonalLibraryArt.Tasks
 
         public async Task Execute(CancellationToken cancellationToken, IProgress<double> progress)
         {
-            var applier = new LibraryArtApplier(_libraryManager, _providerManager, _fileSystem, _json, _appPaths, _logger);
+            var applier = new LibraryArtApplier(_libraryManager, _liveTvManager, _providerManager, _fileSystem, _json, _appPaths, _logger);
             var results = await applier.ApplyAsync(Plugin.Instance.Configuration, DateTime.Now, false, cancellationToken).ConfigureAwait(false);
 
             var changed = results.Count(r => r.Action == "Applied" || r.Action == "Restored" || r.Action == "Removed");

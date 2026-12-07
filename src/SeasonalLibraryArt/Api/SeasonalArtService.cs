@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Extensions;
 using MediaBrowser.Controller.Library;
+using MediaBrowser.Controller.LiveTv;
 using MediaBrowser.Controller.Net;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.IO;
@@ -33,6 +34,7 @@ namespace SeasonalLibraryArt.Api
 
         public SeasonalArtService(
             ILibraryManager libraryManager,
+            ILiveTvManager liveTvManager,
             IProviderManager providerManager,
             IFileSystem fileSystem,
             IJsonSerializer json,
@@ -43,7 +45,7 @@ namespace SeasonalLibraryArt.Api
             _json = json;
             _resultFactory = resultFactory;
             _logger = logManager.GetLogger("SeasonalLibraryArt");
-            _applier = new LibraryArtApplier(libraryManager, providerManager, fileSystem, json, appPaths, _logger);
+            _applier = new LibraryArtApplier(libraryManager, liveTvManager, providerManager, fileSystem, json, appPaths, _logger);
         }
 
         public IRequest Request { get; set; }
