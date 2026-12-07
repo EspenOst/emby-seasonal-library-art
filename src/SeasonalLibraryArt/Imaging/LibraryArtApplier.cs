@@ -183,12 +183,23 @@ namespace SeasonalLibraryArt.Imaging
 
         /// <summary>
         /// Live TV sits in "My Media" too, but it is neither a library nor a channel: Emby keeps it as an internal folder.
-        /// Null when Live TV has never been set up.
+        /// Null when Live TV is not in use.
         /// </summary>
         private BaseItem GetLiveTvFolder()
         {
             try
             {
+                // Emby keeps the folder even on servers that never set up Live TV, so only show it once there are channels.
+                var channelIds = _libraryManager.GetInternalItemIds(new InternalItemsQuery
+                {
+                    IncludeItemTypes = new[] { nameof(LiveTvChannel) },
+                    Limit = 1,
+                });
+                if (channelIds.Length == 0)
+                {
+                    return null;
+                }
+
                 var folder = _liveTvManager?.GetInternalLiveTvFolder(false, null, CancellationToken.None);
                 if (folder == null)
                 {
