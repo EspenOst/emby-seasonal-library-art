@@ -335,6 +335,33 @@ $icons['TV Series'] = @"
 <use href="#hat" transform="translate(150,-135) rotate(18) scale(0.7)"/>
 "@
 
+# Trailers for films not out yet: a cinema marquee with chasing bulbs and "COMING SOON".
+$marqueeBulbs = New-Object System.Text.StringBuilder
+$bulbPoints = @()
+for ($x = -200; $x -le 200; $x += 40) { $bulbPoints += , @($x, -130); $bulbPoints += , @($x, 80) }
+foreach ($y in -88, -46, -4, 38) { $bulbPoints += , @(-200, $y); $bulbPoints += , @(200, $y) }
+foreach ($pt in $bulbPoints) {
+    [void]$marqueeBulbs.Append("<circle cx='$($pt[0])' cy='$($pt[1])' r='16' fill='#ffd23f' opacity='0.45' filter='url(#blur)'/><circle cx='$($pt[0])' cy='$($pt[1])' r='9' fill='#fff3b0'/>")
+}
+$icons['Upcoming movies'] = @"
+<rect x="-150" y="95" width="26" height="110" fill="#7a4a2a"/>
+<rect x="124" y="95" width="26" height="110" fill="#7a4a2a"/>
+<rect x="-225" y="-155" width="450" height="260" rx="22" fill="#d62828"/>
+<rect x="-225" y="-155" width="450" height="260" rx="22" fill="none" stroke="#b51f1f" stroke-width="8"/>
+$($marqueeBulbs.ToString())
+<rect x="-172" y="-104" width="344" height="158" rx="12" fill="#fff6d5"/>
+<text x="0" y="-32" text-anchor="middle" font-family="'Segoe UI Variable Display','Segoe UI',Arial,sans-serif" font-weight="800" font-size="62" letter-spacing="4" fill="#1b2a2f">COMING</text>
+<text x="0" y="38" text-anchor="middle" font-family="'Segoe UI Variable Display','Segoe UI',Arial,sans-serif" font-weight="800" font-size="62" letter-spacing="4" fill="#d62828">SOON</text>
+<g transform="translate(185,165)">
+  <circle r="72" fill="#cfd8dc"/>
+  <circle r="72" fill="none" stroke="#9aa7ad" stroke-width="6"/>
+  <g fill="#1b2a2f"><circle cy="-38" r="17"/><circle cy="38" r="17"/><circle cx="-38" r="17"/><circle cx="38" r="17"/></g>
+  <circle r="12" fill="#9aa7ad"/>
+</g>
+<use href="#hat" transform="translate(-185,-160) rotate(-20) scale(0.7)"/>
+<use href="#holly" transform="translate(175,-150) rotate(12) scale(0.75)"/>
+"@
+
 # ---------- Render ----------
 
 function Invoke-EdgeScreenshot([string]$svgPath, [string]$pngPath) {
